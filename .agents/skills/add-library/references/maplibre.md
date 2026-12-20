@@ -30,7 +30,8 @@ Named imports work too: `import { Map, Popup, setWorkerUrl, type StyleSpecificat
 - **Idle:** `addIdleCheck(() => map.loaded() && !map.isMoving())`; wait for `map.once("idle")`
   after adding layers before reading or screenshotting.
 - **Tiles and styles come from outside**: in the sandbox, each tile or style host must be allowed
-  by the firewall (blocked ones look like CORS errors in the page; `curl` shows the 403). Keep a
+  by the firewall (blocked ones look like CORS errors in the page; `curl` shows the 403). Add
+  each host to the runtime allow list in `sandbox/webapp-dev/spec.yaml`. Keep a
   local style (background + GeoJSON layers) for tests, so playtests do not depend on the network.
 - **Bucket CORS names the dev origin**: keep `strictPort` on 5173 (Vite would silently move to
   5174 and every request would fail CORS).

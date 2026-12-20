@@ -12,7 +12,11 @@ says what came from where, what was rejected, and what was measured.
 ## Start a project
 
 1. On GitHub: **Use this template** > Create a new repository. Clone it.
-2. Open your agent in it and ask it to run the `kickoff` skill (in Claude Code: `/kickoff`,
+2. With [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/): `sbx env plan`, then
+   `sbx env run` from the clone. The sandbox comes up with the egress the loop needs, port 5173
+   published to your host, and `scripts/sandbox-setup.sh` run. Without sbx, run
+   `scripts/sandbox-setup.sh` once yourself.
+3. Open your agent in it and ask it to run the `kickoff` skill (in Claude Code: `/kickoff`,
    optionally with a sentence on what the app is). It asks a few questions, names the project,
    writes `docs/llm/PLAN.md`, sets up `.env`, adds the libraries you pick, and proves the whole
    loop works before you build anything.
@@ -22,7 +26,7 @@ Needs only Docker (with Compose). Nothing else is installed on the host.
 ## Run it
 
 ```bash
-cp .env.example .env                       # then set HOST_UID/HOST_GID (id -u, id -g)
+scripts/sandbox-setup.sh                   # once: .env, git hooks, browser image, dev server
 docker compose up -d web                   # http://localhost:5173, hot reload
 docker compose run --rm test               # unit tests (vitest, in Node)
 docker compose run --rm web npm run check  # type check
@@ -40,7 +44,8 @@ On Docker Desktop (Mac, Windows) set `VITE_USE_POLLING=true` in `.env`.
 | `AGENTS.md` | Rules and commands for any agent: review and git, code, tests, looking at results, containers, sandbox; and the skills index |
 | `.agents/skills/` | `kickoff`, `feature`, `look`, `playtest`, `handover`, `add-dependency`, `add-library`, `add-tool`, `data-bucket` (Agent Skills format, checked by `scripts/skills.sh`) |
 | `CLAUDE.md`, `.claude/` | Claude Code's adapter: imports `AGENTS.md`, links `.claude/skills` to `.agents/skills`, pre-approves the dev-loop commands, asks before `git push` |
-| `scripts/` | `check-all.sh` (the full suite), `look.sh` (a page check in one command), `skills.sh` |
+| `sbxenv.yaml`, `sandbox/` | Docker Sandbox environment (`sbx env run`) and its kit: egress allow list, port 5173, a startup hook running `sandbox-setup.sh` |
+| `scripts/` | `check-all.sh` (the full suite), `look.sh` (a page check in one command), `skills.sh`, `sandbox-setup.sh` (first-start setup, idempotent) |
 | `.githooks/` | pre-commit: type check, unit tests, skills check (`git config core.hooksPath .githooks`) |
 | `compose.yaml` | `web` (Vite), `test` (vitest), `browser` (Playwright); `deps` keeps `node_modules` in step with the lockfile |
 | `webapp/` | The app: command bus (`bus.ts`), the `window.app` hooks for the browser tool, `theme.ts`, a placeholder counter, a smoke playtest |
