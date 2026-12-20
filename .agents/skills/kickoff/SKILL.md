@@ -31,13 +31,16 @@ multiple-choice question tool if your agent has one):
 
 ## 2. Environment
 
-1. `.env` from `.env.example`: `HOST_UID`/`HOST_GID` from `id -u`/`id -g`. If the app has
-   generated data, set `DATA_DIR` to a directory **outside the repo** (ask; on a machine whose
-   home is snapshotted, a Downloads folder such as `~/Downloads/<name>-data`) and create it.
-2. `git config core.hooksPath .githooks`: the pre-commit checks.
-3. `docker compose build browser` (about 15 s once the 3.7 GB Playwright base is pulled; check
-   `df -h /var/lib/docker` first). If it fails with a certificate error, copy the sandbox proxy's
-   CA (`/usr/local/share/ca-certificates/*.crt`) into `tools/browser/certs/` and build again.
+1. `scripts/sandbox-setup.sh`: `.env` with this user's `HOST_UID`/`HOST_GID`, the pre-commit
+   hook, the sandbox proxy's CA for image builds, the browser image (3.7 GB the first time; check
+   `df -h /var/lib/docker` first) and the dev server. In a sandbox made with `sbx env run` it has
+   already run at start: read `.cache/sandbox-setup.log` instead, and run it again only if that
+   shows a failure.
+2. If the app has generated data, set `DATA_DIR` in `.env` to a directory **outside the repo**
+   (ask; on a machine whose home is snapshotted, a Downloads folder such as
+   `~/Downloads/<name>-data`) and create it.
+3. If the app reaches hosts of its own (tiles, a bucket, an API), add them to the runtime allow
+   list in `sandbox/webapp-dev/spec.yaml`.
 
 ## 3. Name it
 
@@ -79,7 +82,9 @@ Report the PASS/FAIL lines and look at the screenshot. Then edit a visible strin
 
 ## 8. Hand over
 
-Show the diff summary, the URL `http://localhost:5173/` and the line the user runs on their host
-to see it: `sbx ports $SANDBOX_NAME --publish 5173:5173` (print the actual name). Ask before the
+Show the diff summary and the URL `http://localhost:5173/`. If the sandbox was not made with
+`sbx env run`, add the line the user runs on their host to see it:
+`sbx ports $SANDBOX_NAME --publish 5173:5173` (print the actual name). If the kit changed, say
+the sandbox must be recreated for it to apply (`sbx env plan`, `sbx env rm`, `sbx env run`). Ask before the
 first commit ("Set up <name> from web-app-dev-template"). The counter in `main.ts` stays until
 the first feature replaces it.

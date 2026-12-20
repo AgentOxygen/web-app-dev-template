@@ -82,5 +82,7 @@ list of what must be uploaded.
   whole-file JSON, never for ranged binary), refuse to overwrite an existing version without
   `--force`, then `rclone check`, and only then switch `latest.json`. Hand the exact command to
   the user.
+- The bucket's public host goes in the runtime allow list in `sandbox/webapp-dev/spec.yaml`,
+  so the app can read it from the sandbox.
 - After an upload, check from the sandbox: `curl -sI <url>` for status, CORS and cache headers,
   and a `look` at the deployed page.

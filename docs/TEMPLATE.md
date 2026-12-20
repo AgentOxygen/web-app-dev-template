@@ -120,3 +120,23 @@ Two things the testing found:
 A UI framework (see `/add-library svelte`), a server (`/add-tool node`), a production image
 (`/add-tool production`), a data bucket (`/data-bucket`), Cloudflare Workers (web-view's
 `feedback/`, a separate `package.json` with `wrangler` and `@cloudflare/vitest-plugin`).
+
+## Docker Sandbox environment (2026-12-20)
+
+`sbxenv.yaml` and the kit `sandbox/webapp-dev/` turn the manual sandbox steps (publish 5173,
+allow domains one 403 at a time, copy the proxy CA, build the browser image, enable the hooks)
+into what `sbx env run` sets up. The setup itself is `scripts/sandbox-setup.sh`, so it also works
+without sbx and can be tested anywhere.
+
+| Choice | Rejected, and why |
+|---|---|
+| A declaration-only mixin kit (egress, port, startup hook) on the stock `claude` agent | A custom workload or template image: the tools run in compose containers, so the sandbox needs nothing installed; `sbx template save` would not keep the browser image either (the Docker store is not saved) |
+| Setup in a startup hook, run in the background on every start, idempotent | An install hook: neither the workspace nor the Docker engine is promised to be ready during install |
+| Egress in the kit, not in `sbxenv.yaml` | The env file has no network field, and it is read-only in the sandbox, so skills could not record a new host |
+| No `lifecycle` host commands | They run on the host from a file in the repo; a template others clone should not need them |
+
+Tested in a sandbox: `scripts/sandbox-setup.sh` from a clone without `.env` (10 s with the
+browser base image cached; the dev server answered 200) and again (a no-op). **Not tested**: the
+files under sbx itself (`sbx env plan`/`run`), because `sbx` runs only on the host. The env-file
+format is marked experimental. The allow list was written from what the loop pulls, not from a
+`sbx policy log`.

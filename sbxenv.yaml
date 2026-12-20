@@ -1,0 +1,18 @@
+# Docker Sandbox environment for this project (sbx; the format is experimental). From the repo root,
+# on the host:
+#
+#   sbx env plan     # what it will create, before anything runs
+#   sbx env run      # create the sandbox if needed and attach the agent
+#
+# Inside the sandbox this file is read-only, so the agent cannot change its own setup. What the
+# project needs (egress, port, setup) is in the kit, sandbox/webapp-dev/, which changes with the
+# code. Personal settings (CPUs, memory, another agent) go in ~/.sbxenv.yaml, or a second file:
+# `sbx env run sbxenv.yaml local.sbxenv.yaml`.
+schemaVersion: "1"
+agent: claude
+workspace: .
+kits:
+  - ./sandbox/webapp-dev
+ports:
+  - sandbox: 5173
+    host: 5173

@@ -1,0 +1,51 @@
+# What this project needs from a Docker Sandbox (sbx), loaded by ../../sbxenv.yaml. Declaration
+# only: the tools all run in containers (compose.yaml), so the kit adds no files, just the egress
+# the dev loop needs, the dev server's port, and a startup hook that prepares the clone.
+#
+# Changes apply when the sandbox is created: review with `sbx env plan`, then `sbx env rm` and
+# `sbx env run`. A skill that makes the app reach a new host (map tiles, a bucket, an API) adds
+# it to the runtime list below, so the access shows up in the diff.
+schemaVersion: "2"
+kind: mixin
+name: webapp-dev
+displayName: web-app dev loop
+description: Egress, port 5173 and first-start setup for a web-app-dev-template project
+version: 1.0.0
+requires:
+  agent: claude
+
+permissions:
+  network:
+    allow:
+      # npm (webapp, tools/browser)
+      - registry.npmjs.org:443
+      # Docker Hub: the node image
+      - registry-1.docker.io:443
+      - auth.docker.io:443
+      - index.docker.io:443
+      - production.cloudflare.docker.com:443
+      # Microsoft's registry: the Playwright browser image
+      - mcr.microsoft.com:443
+      - "*.data.mcr.microsoft.com:443"
+      # ghcr.io: the uv image (scripts/skills.sh, Python tools)
+      - ghcr.io:443
+      - pkg-containers.githubusercontent.com:443
+      # GitHub: git, gh, the pinned skills validator tarball
+      - github.com:443
+      - api.github.com:443
+      - codeload.github.com:443
+      - objects.githubusercontent.com:443
+      # PyPI: uv-locked Python tools (the add-tool skill)
+      - pypi.org:443
+      - files.pythonhosted.org:443
+      # App-specific hosts go here (see the comment at the top).
+
+ports:
+  - container: 5173
+    name: vite
+
+setup:
+  startup:
+    - command: [sh, -c, 'exec "${WORKSPACE_DIR:-$PWD}/scripts/sandbox-setup.sh"']
+      background: true
+      description: .env, git hooks, proxy CA, browser image, dev server (log in .cache/)

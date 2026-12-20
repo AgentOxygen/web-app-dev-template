@@ -30,10 +30,12 @@ docker compose logs -f web
 scripts/look.sh '/?view=x' [--size 390x844] [--text]     # dev server + browser image up, then a page check
 scripts/check-all.sh                                     # the full suite before a merge, PASS/FAIL per step
 scripts/skills.sh                                        # validate the skills, check the index below
+scripts/sandbox-setup.sh                                 # .env, git hooks, proxy CA, browser image, dev server (idempotent)
 ```
 
-- The user sees the dev server through the sandbox only after running, on their host:
-  `sbx ports <sandbox> --publish 5173:5173`. Say so with the URL, and with the real name filled in
+- The user sees the dev server at `http://localhost:5173/`. A sandbox made with `sbx env run`
+  (`sbxenv.yaml`) publishes the port already. In one made otherwise, the user runs on their host
+  `sbx ports <sandbox> --publish 5173:5173`: say so, with the real name filled in
   (`echo $SANDBOX_NAME`), so the line can be pasted as it is.
 - After a `git checkout`, merge or branch switch: `docker compose restart web` (Vite can keep a
   file from mid-switch).
@@ -104,13 +106,20 @@ scripts/skills.sh                                        # validate the skills, 
 
 ## Sandbox notes
 
+- **The sandbox's setup is in the repo** (`sbxenv.yaml` and the kit `sandbox/webapp-dev/`). It
+  allows the egress the dev loop needs, publishes 5173, and runs `scripts/sandbox-setup.sh` on
+  every start (log: `.cache/sandbox-setup.log`). `sbxenv.yaml` is read-only in the sandbox; the
+  kit is not, and changes to it apply only when the user recreates the sandbox
+  (`sbx env plan`, `sbx env rm`, `sbx env run`).
 - Outbound traffic goes through a firewall. A blocked request returns 403 with the reason in its
   body, but inside the page it surfaces as a CORS error or `ERR_NAME_NOT_RESOLVED`:
-  `curl -s <url>` shows the real reason. The user allows a domain on their host with
-  `sbx policy allow network <domain>`.
+  `curl -s <url>` shows the real reason. When the app needs a new host for good (tiles, a bucket,
+  an API), add it to the runtime allow list in `sandbox/webapp-dev/spec.yaml` in the same
+  change, and tell the user. Until they recreate the sandbox, they can allow it on their host
+  with `sbx policy allow network <domain>`.
 - If an image build fails with a certificate error (`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`,
-  `CERTIFICATE_VERIFY_FAILED`), the proxy re-signs TLS: copy its CA into the build context
-  (`cp /usr/local/share/ca-certificates/*.crt tools/browser/certs/`, git-ignored) and rebuild.
+  `CERTIFICATE_VERIFY_FAILED`), the proxy re-signs TLS and its CA is missing from the build
+  context: `scripts/sandbox-setup.sh` copies it to `tools/browser/certs/` (git-ignored); rebuild.
 - Docker's disk is small (about 10 GB; the browser image alone is 3.7 GB). On "no space left on
   device": `docker builder prune -af`, then remove images of other projects.
 - A build that sits silent: rerun with `docker compose build --progress plain <service>` to see the step.
