@@ -6,7 +6,7 @@ description: Write RESUME.md so the next session can pick up exactly where this 
 # Handover
 
 `RESUME.md` (repo root) is the bridge between sessions. The next session reads it right after
-`CLAUDE.md`. Rewrite it whole each time; history belongs in git and `docs/llm/PLAN.md`.
+`AGENTS.md`. Rewrite it whole each time; history belongs in git and `docs/llm/PLAN.md`.
 
 ## Gather
 
@@ -22,7 +22,7 @@ description: Write RESUME.md so the next session can pick up exactly where this 
 ```markdown
 # Resume here
 
-Written <date>. Read CLAUDE.md first, then this, then <the plan section or design doc in play>.
+Written <date>. Read AGENTS.md first, then this, then <the plan section or design doc in play>.
 Delete or rewrite this file once it is out of date.
 
 ## Where things stand
@@ -40,8 +40,8 @@ Delete or rewrite this file once it is out of date.
 - What the user has allowed or forbidden for this stretch of work, with its scope.
 
 ## Gotchas found this session
-- Facts that cost time and are not yet in CLAUDE.md or the docs. If one is permanent, move it
-  into CLAUDE.md (or a docs/llm file) instead.
+- Facts that cost time and are not yet in AGENTS.md or the docs. If one is permanent, move it
+  into AGENTS.md (or a docs/llm file) instead.
 ```
 
 Also update the milestone table in `docs/llm/PLAN.md` if a status changed.

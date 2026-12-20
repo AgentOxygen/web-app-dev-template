@@ -28,6 +28,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # The skills pass the Agent Skills validator, the index in AGENTS.md matches them, and
+  # .claude/skills still links to .agents/skills.
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: scripts/skills.sh
+
   playtests:
     runs-on: ubuntu-latest
     steps:

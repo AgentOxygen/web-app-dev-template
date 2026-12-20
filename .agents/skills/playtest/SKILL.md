@@ -1,7 +1,6 @@
 ---
 name: playtest
 description: Write or extend a JSON browser playtest that drives the page with real mouse and keyboard input and proves each input reached its handler through the bus log. Use when a feature adds or changes an interaction, when reproducing a UI bug, or when asked to test a flow in the browser.
-argument-hint: "<flow to test>"
 ---
 
 # Playtests

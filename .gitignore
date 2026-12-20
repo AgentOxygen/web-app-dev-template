@@ -9,3 +9,5 @@ webapp/dist/
 tools/browser/certs/*.crt
 __pycache__/
 .venv/
+# tool caches (the skills validator)
+.cache/

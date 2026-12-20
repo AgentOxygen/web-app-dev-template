@@ -1,13 +1,12 @@
 ---
 name: add-library
 description: Add one of the rendering or UI libraries used across these projects (three.js, PixiJS, MapLibre GL, Observable Plot, Svelte 5, or the small helpers html-to-image, gifenc, zarrita) with its known setup, gotchas and a headless check that it renders. Use when a feature needs 3D, a 2D canvas, a map, charts or a UI framework.
-argument-hint: "three | pixi | maplibre | plot | svelte | helpers"
 ---
 
 # Adding a library
 
 1. Read the recipe: `references/<lib>.md` (`helpers.md` for html-to-image, gifenc, zarrita).
-2. Pin it with `/add-dependency`. The versions in the recipes were verified on 2026-12-20;
+2. Pin it with the `add-dependency` skill. The versions in the recipes were verified on 2026-12-20;
    re-run `pick-version.mjs` and take a newer one if it is at least two weeks old.
 3. Set it up as the recipe says, in its own module (`src/<area>/...`) with a
    `mount(el, state) -> { update(state), destroy() }` shape, so it stays independent of any UI

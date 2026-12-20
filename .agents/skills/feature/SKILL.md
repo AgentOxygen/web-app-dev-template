@@ -1,7 +1,6 @@
 ---
 name: feature
 description: The loop for building one feature end to end - branch, test first, build, look at it in the browser, pause for review with a clickable URL, commit on approval, full suite, merge with --no-ff. Use when starting any new feature, milestone or non-trivial change.
-argument-hint: "<feature name or description>"
 ---
 
 # Feature loop
@@ -32,8 +31,8 @@ For the page:
 - Every new clickable thing gets an entity: `data-app="<type>:<name>"` or `register(...)`.
 - Colours from `theme.ts`. Anything animated reports through an idle check and stops requesting
   frames when it stops moving.
-- Add or extend a playtest in `webapp/playtests/` (`/playtest`), run it, and look at its
-  screenshots (`/look`).
+- Add or extend a playtest in `webapp/playtests/` (the `playtest` skill), run it, and look at its
+  screenshots (the `look` skill).
 
 ## Review pause
 
@@ -53,15 +52,9 @@ blank line, then why and anything a later reader needs. Follow the attribution r
 
 ## Merge (when the feature is done, after approval)
 
-1. Full checks, and report each result:
-   ```bash
-   docker compose run --rm test
-   docker compose run --rm web npm run check
-   docker compose run --rm web npm run build
-   docker compose run --rm browser webapp/playtests/*.json
-   ```
-   plus `docker compose run --rm --entrypoint node browser --test tools/browser/test/` if
-   `tools/browser/` changed, and the test suites of any other changed tool.
+1. Full checks: `scripts/check-all.sh` (unit tests, type check, build, every playtest, the
+   skills check, and the browser tool's own tests if `tools/browser/` changed). Report its
+   PASS/FAIL lines as they are, plus the test suites of any other tool the feature changed.
 2. Update `docs/llm/PLAN.md` (milestone status, decisions) and any `docs/llm/` file the feature
    changed, in a final commit on the branch (with approval).
 3. Ask to merge. Then `git checkout main && git merge --no-ff feature/<name> -m "Merge feature/<name>: <what it adds>"`

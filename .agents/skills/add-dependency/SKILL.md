@@ -1,7 +1,6 @@
 ---
 name: add-dependency
 description: Propose, pin and install an npm (or Python) dependency the way this project requires - justified, exact version at least two weeks old, peers checked, installed inside the container, recorded in the plan. Use before adding or upgrading any package, including bumps of Vite, TypeScript, Playwright or base images.
-argument-hint: "<package> [why]"
 ---
 
 # Adding or upgrading a dependency
@@ -17,7 +16,7 @@ what it weighs. If the honest answer is "fifty lines of our own code", write the
 ## 2. Pick the version
 
 ```bash
-docker compose run --rm --no-deps web node /work/.claude/skills/add-dependency/pick-version.mjs <pkg> [@types/<pkg>]
+docker compose run --rm --no-deps web node /work/.agents/skills/add-dependency/scripts/pick-version.mjs <pkg> [@types/<pkg>]
 ```
 
 It prints the newest stable version at least 14 days old, its peer dependencies and size. Check
@@ -45,7 +44,7 @@ docker compose restart web                                       # the dev serve
 Check that `package.json` has the bare exact version (no `^`), and that `package-lock.json`
 changed with it; they are committed together. Never run npm on the host.
 
-Python tools pin in their `pyproject.toml` (`name==x.y.z`) and lock with uv (`/add-tool`).
+Python tools pin in their `pyproject.toml` (`name==x.y.z`) and lock with uv (the `add-tool` skill).
 
 ## 5. Verify and record
 
@@ -54,5 +53,5 @@ Python tools pin in their `pyproject.toml` (`name==x.y.z`) and lock with uv (`/a
   some views need is loaded with `await import()` where it is used.
 - The first page load after a new dependency makes Vite optimize it and reload once; that is
   not an error.
-- Look at the page (`/look`).
+- Look at the page (the `look` skill).
 - Add a row (or update the version) in `docs/llm/PLAN.md` section 3: choice, why, rejected.

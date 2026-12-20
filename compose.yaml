@@ -5,7 +5,7 @@
 #   docker compose run --rm test                           # unit tests (vitest); add a file or folder to narrow
 #   docker compose run --rm web npm run check              # type check
 #   docker compose run --rm web npm run build              # production build into webapp/dist/
-#   docker compose run --rm web npm install -E <pkg>@<ver> # add a dependency (see .claude/skills/add-dependency)
+#   docker compose run --rm web npm install -E <pkg>@<ver> # add a dependency (see .agents/skills/add-dependency)
 #   docker compose run --rm browser http://localhost:5173/ --shot home.png   # load, report errors, screenshot
 #   docker compose run --rm browser webapp/playtests/smoke.json              # playtest with real input
 #

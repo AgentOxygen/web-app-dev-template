@@ -28,4 +28,4 @@ animation), then `applyPalette` per frame and write only changed pixels.
 - Open stores explicitly (`zarr.open.v3`) and once per store; read one chunk per time step.
 - Chunk the data for the reads the page makes (a year per chunk for maps; whole series for plots).
 - The bucket must allow `Range` and expose `Content-Range`; never rely on `Content-Encoding` for
-  chunks (it conflicts with ranges). See `/data-bucket`.
+  chunks (it conflicts with ranges). See the `data-bucket` skill.

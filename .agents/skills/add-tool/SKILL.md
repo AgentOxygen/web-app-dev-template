@@ -1,7 +1,6 @@
 ---
 name: add-tool
 description: Add a containerised tool or service with the project's shape - a Python data or prep script (uv-locked), a Node service such as a game or API server proxied by the dev server, or the single production image with its smoke test. Use whenever something new needs to run besides the webapp, instead of installing anything on the host.
-argument-hint: "python <name> | node <name> | production"
 ---
 
 # Adding a tool or service
@@ -14,7 +13,7 @@ directory such as `prep/`, `server/` when it is a large part of the project) wit
   so an edit needs no rebuild and a run never uses a stale copy;
 - a compose service (opt-in tools go under `profiles: [tools]`), running as
   `${HOST_UID:-1000}:${HOST_GID:-1000}`, with `HOME=/tmp`;
-- tests, and a line in `CLAUDE.md`'s command list.
+- tests, and a line in `AGENTS.md`'s command list.
 
 ## Python (data prep, generators, analysis)
 

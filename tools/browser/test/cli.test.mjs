@@ -64,6 +64,13 @@ test('clean page: exit 0, WebGL2 with float rendering, screenshot written, eval 
   assert.ok(statSync(out.shot).size > 0);
 });
 
+test('--text: the page as an accessibility tree, for a model that cannot read images', async () => {
+  // Failing here means text-only agents lose their only view of the page's controls and text.
+  const { code, out } = await cli(base, '--text');
+  assert.equal(code, 0, JSON.stringify(out));
+  assert.match(out.text, /- button "b"/);
+});
+
 test('console error and a 404 subrequest: exit 1 and both reported', async () => {
   // Failing here means a broken page would pass the check.
   const { code, out } = await cli(`${base}?bad`);

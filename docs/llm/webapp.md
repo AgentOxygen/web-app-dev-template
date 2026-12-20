@@ -64,13 +64,14 @@ and exits 0 only if the page loaded with no console errors and no failed request
 
 | Option | |
 |---|---|
-| `--shot FILE` | screenshot (WebGL included) under `.shots/`; look at it with the Read tool |
+| `--shot FILE` | screenshot (WebGL included) under `.shots/`; open the image and look at it |
 | `--clip SELECTOR` | screenshot one element |
 | `--size WxH`, `--scale N`, `--dark` | viewport (default 1280x800), device pixel ratio, dark colour scheme |
 | `--wait JS` | poll until truthy, e.g. `'window.app.ready && window.app.idle'` |
 | `--eval JS` | repeatable; results land in `evals` (statements need an IIFE) |
 | `--settle MS` | let rendering run before the shot (default 500) |
 | `--ignore REGEX` | repeatable; drop matching console messages and request URLs |
+| `--text` | add `text`: the accessibility tree (headings, text, controls and their states), for a model without image input. It cannot show what a canvas draws |
 | `--logs` | include info/debug console output |
 
 ### Playtests: `docker compose run --rm browser webapp/playtests/a.json [b.json ...]`

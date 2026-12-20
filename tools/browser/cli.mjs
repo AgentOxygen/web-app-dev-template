@@ -1,8 +1,10 @@
 // The browser tool's command line (docker compose run --rm browser ...). Two forms:
 //
 //   URL [--shot FILE] [--clip SELECTOR] [--size WxH] [--scale N] [--wait JS] [--eval JS]...
-//       [--settle MS] [--ignore REGEX]... [--dark] [--logs] [--timeout MS]
+//       [--settle MS] [--ignore REGEX]... [--dark] [--text] [--logs] [--timeout MS]
 //     Load one page and print one JSON line: status, errors, warnings, failed_requests, evals, shot.
+//     --text adds the page's accessibility tree (text, controls, their states) as `text`: what a
+//     model that cannot read images can check instead of a screenshot. Canvas content is not in it.
 //     --wait polls a JS expression until truthy ('window.app.ready'); --eval runs expressions in
 //     order (statements need an IIFE) and returns each result; --settle lets rendering run before the shot.
 //
@@ -11,7 +13,7 @@
 //     PASS/FAIL summary each (--full for every report). --url replaces each script's own URL.
 //
 // Exit status is 0 only when everything passed and the pages logged no errors or failed requests.
-// Relative paths for shots and --out-dir resolve under .shots/ (git-ignored); view them with the Read tool.
+// Relative paths for shots and --out-dir resolve under .shots/ (git-ignored); open the images to look at them.
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -30,6 +32,7 @@ const { values: o, positionals } = parseArgs({
     settle: { type: 'string', default: '500' },
     ignore: { type: 'string', multiple: true, default: [] },
     dark: { type: 'boolean', default: false },
+    text: { type: 'boolean', default: false },
     logs: { type: 'boolean', default: false },
     timeout: { type: 'string', default: '30000' },
     url: { type: 'string' },
@@ -93,6 +96,7 @@ if (positionals.every((p) => p.endsWith('.json'))) {
     await (o.clip ? s.page.locator(o.clip) : s.page).screenshot({ path: file });
     extra.shot = file;
   }
+  if (o.text) extra.text = await s.page.locator('body').ariaSnapshot();
   const report = s.report({ logs: o.logs });
   report.ok &&= !extra.wait_timed_out && !extra.eval_failed;
   ok = report.ok;

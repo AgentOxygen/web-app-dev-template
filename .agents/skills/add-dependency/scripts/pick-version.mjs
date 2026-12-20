@@ -1,6 +1,6 @@
 // For each package: the newest stable version at least MIN_DAYS old (the one to pin), the newest
 // overall, and the chosen version's peer dependencies and unpacked size. Runs in the web container:
-//   docker compose run --rm --no-deps web node /work/.claude/skills/add-dependency/pick-version.mjs three @types/three
+//   docker compose run --rm --no-deps web node /work/.agents/skills/add-dependency/scripts/pick-version.mjs three @types/three
 import { execFileSync } from 'node:child_process';
 
 const MIN_DAYS = Number(process.env.MIN_DAYS ?? 14);
