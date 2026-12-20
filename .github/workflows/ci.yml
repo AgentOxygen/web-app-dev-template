@@ -1,0 +1,48 @@
+# Type check, unit tests and build on every push to main and every pull request, then the
+# playtests in the same containers as in development.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  webapp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webapp
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26.14.0 # same as the dev image in compose.yaml
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  playtests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # The runner's user is not 1000: containers must write the checkout as its owner.
+      - run: echo "HOST_UID=$(id -u)" >> "$GITHUB_ENV" && echo "HOST_GID=$(id -g)" >> "$GITHUB_ENV"
+      - run: docker compose build browser
+      - run: docker compose up -d web
+      - run: timeout 120 sh -c 'until curl -sf -o /dev/null http://localhost:5173/; do sleep 1; done'
+      - run: docker compose run --rm browser webapp/playtests/*.json
+      - if: failure()
+        run: docker compose logs web
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: shots
+          path: .shots/
+          if-no-files-found: ignore

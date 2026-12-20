@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose:*)",
+      "Bash(docker image ls:*)",
+      "Bash(docker images:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker system df:*)",
+      "Bash(docker builder prune:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(curl -sf -o /dev/null http://localhost:*)",
+      "Bash(curl -sI:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ]
+  }
+}

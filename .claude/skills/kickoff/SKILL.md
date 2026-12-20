@@ -1,0 +1,86 @@
+---
+name: kickoff
+description: First session in a new repository made from web-app-dev-template. Asks what the app is, names it, writes the plan, sets up the environment and hosting, adds the chosen libraries, and proves the whole development loop works before any feature is built.
+disable-model-invocation: true
+argument-hint: "[what the app is, in a sentence]"
+---
+
+# Kickoff
+
+Turn a fresh copy of the template into this project's starting point. Finish with a working,
+verified loop and a written plan, so the first feature starts on solid ground.
+
+## 1. Ask (one round)
+
+Use what the user already said (including the argument) and ask only for the rest, in a single
+AskUserQuestion call where the options fit:
+
+- **Name** and **one-sentence purpose**: who uses it and for what.
+- **Hosting**: GitHub Pages (static; the default for viewers and tools) / one Docker service (a
+  server holds state, e.g. a multiplayer game) / undecided (build static first).
+- **Rendering** (multi-select): plain DOM only / three.js (3D, globes, custom shaders) / PixiJS
+  (2D canvas, many sprites, boards) / MapLibre (geographic maps, tiles) / Observable Plot (charts).
+- **UI framework**: plain DOM (default) / Svelte 5 (stateful panels; pins TypeScript 6, see
+  `add-library/references/svelte.md`).
+- **Data**: none / bundled with the app / a public bucket (`/data-bucket`) / a server / generated
+  by a Python step (`/add-tool`).
+
+## 2. Environment
+
+1. `.env` from `.env.example`: `HOST_UID`/`HOST_GID` from `id -u`/`id -g`. If the app has
+   generated data, set `DATA_DIR` to a directory **outside the repo** (ask; on a machine whose
+   home is snapshotted, a Downloads folder such as `~/Downloads/<name>-data`) and create it.
+2. `docker compose build browser` (about 15 s once the 3.7 GB Playwright base is pulled; check
+   `df -h /var/lib/docker` first). If it fails with a certificate error, copy the sandbox proxy's
+   CA (`/usr/local/share/ca-certificates/*.crt`) into `tools/browser/certs/` and build again.
+
+## 3. Name it
+
+- `CLAUDE.md`: replace the title and the `/kickoff` block with the name and two or three
+  sentences: what it is, for whom, where it runs, where its data comes from.
+- `README.md`: name, one paragraph, the "Run it" commands; drop the template's text.
+- `webapp/index.html` `<title>`, `webapp/package.json` `name`.
+
+## 4. Plan
+
+Fill `docs/llm/PLAN.md` sections 1-4 from the answers, with a **Why** and a **Rejected** for each
+stack row you add (one line each). Section 5 gets the first milestone only: the smallest thing a
+user can look at (a globe with real terrain, a board with one piece, a map with one layer).
+Record today's choices in section 7, dated.
+
+## 5. Hosting
+
+- **GitHub Pages:** `.github/workflows/pages.yml` deploys `main` when the repository variable
+  `DEPLOY_PAGES` is `true`. Tell the user to set it (Settings > Secrets and variables > Actions >
+  Variables) and Settings > Pages > Source: GitHub Actions. Add a `#`-route or query-string
+  scheme if the app has views (Pages has no SPA fallback).
+- **One Docker service:** follow `/add-tool` "Production image" when the server exists; until
+  then the dev stack is enough. Leave `DEPLOY_PAGES` unset.
+
+## 6. Libraries
+
+For each library chosen, follow `/add-library` (it reads the recipe, pins the version and
+proves it renders headless). Propose the versions in one message and install after approval.
+
+## 7. Prove the loop
+
+Run each and report the timing:
+
+```bash
+docker compose up -d web && curl -sf -o /dev/null http://localhost:5173/
+docker compose run --rm test
+docker compose run --rm web npm run check
+docker compose run --rm web npm run build
+docker compose run --rm browser webapp/playtests/smoke.json
+docker compose run --rm browser http://localhost:5173/ --shot kickoff.png --wait 'window.app.ready'
+```
+
+Look at the screenshot. Then edit a visible string in `webapp/src/main.ts`, confirm
+`docker compose logs web` shows the reload, and revert it.
+
+## 8. Hand over
+
+Show the diff summary, the URL `http://localhost:5173/` and the line the user runs on their host
+to see it: `sbx ports $SANDBOX_NAME --publish 5173:5173` (print the actual name). Ask before the
+first commit ("Set up <name> from web-app-dev-template"). The counter in `main.ts` stays until
+the first feature replaces it.

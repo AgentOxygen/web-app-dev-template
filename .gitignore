@@ -1,0 +1,11 @@
+node_modules/
+webapp/dist/
+.shots/
+# generated data stays out of git (DATA_DIR in .env points outside the repo)
+/data/*
+!/data/.gitkeep
+# machine-specific: compose settings, a sandbox proxy CA for image builds
+.env
+tools/browser/certs/*.crt
+__pycache__/
+.venv/

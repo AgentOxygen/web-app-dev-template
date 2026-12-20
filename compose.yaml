@@ -1,0 +1,60 @@
+# Dev stack. Everything runs in containers; the repo is bind-mounted at /work. Nothing is
+# installed on the host, and images hold only pinned dependencies: code always comes from the mount.
+#
+#   docker compose up -d web                               # Vite dev server on :5173 (hot reload)
+#   docker compose run --rm test                           # unit tests (vitest); add a file or folder to narrow
+#   docker compose run --rm web npm run check              # type check
+#   docker compose run --rm web npm run build              # production build into webapp/dist/
+#   docker compose run --rm web npm install -E <pkg>@<ver> # add a dependency (see .claude/skills/add-dependency)
+#   docker compose run --rm browser http://localhost:5173/ --shot home.png   # load, report errors, screenshot
+#   docker compose run --rm browser webapp/playtests/smoke.json              # playtest with real input
+#
+# Generated data lives outside the repo in DATA_DIR (set in .env), mounted at /data.
+# Files are written as HOST_UID:HOST_GID (default 1000:1000), so they belong to you, not root.
+
+x-node: &node
+  image: node:26.14.0-slim
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  working_dir: /work/webapp
+  volumes:
+    - .:/work
+    - ${DATA_DIR:-./data}:/data:ro
+  environment:
+    HOME: /tmp # npm's cache; the container user has no home directory
+    NPM_CONFIG_UPDATE_NOTIFIER: "false"
+    VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+
+services:
+  # Brings webapp/node_modules in line with the lockfile (about a second when it already is). The
+  # other node services wait for it, so two of them never run npm install at once.
+  deps:
+    <<: *node
+    command: ["npm", "install", "--no-audit", "--no-fund"]
+
+  web:
+    <<: *node
+    depends_on: { deps: { condition: service_completed_successfully } }
+    command: ["npx", "vite"]
+    ports: ["5173:5173"]
+
+  test:
+    <<: *node
+    profiles: [tools]
+    depends_on: { deps: { condition: service_completed_successfully } }
+    entrypoint: ["npx", "vitest", "run"]
+
+  # Headless Chromium (tools/browser): page checks, screenshots and playtests with real input. Host
+  # networking, so a URL is http://localhost:5173/ here exactly as in your own browser.
+  browser:
+    profiles: [tools]
+    build:
+      context: tools/browser
+      args: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    network_mode: host
+    ipc: host # Chromium needs more shared memory than Docker's default 64 MB
+    init: true
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, HOME=/tmp]

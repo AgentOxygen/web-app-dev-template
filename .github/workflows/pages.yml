@@ -1,0 +1,58 @@
+# Builds the webapp and publishes it to GitHub Pages on every push to main.
+# Off until the repository opts in (so a project that is not a static site never fails here):
+#   Settings > Pages > Source: "GitHub Actions"
+#   Settings > Secrets and variables > Actions > Variables: DEPLOY_PAGES = true
+# Optional variables: PAGES_BASE (default /<repo>/; "/" for a custom domain or <user>.github.io),
+# and any VITE_* the build needs, passed in the build step's env below.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; let a running one finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webapp
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      # A project page lives under /<repo>/, so assets must be resolved from there.
+      - run: npm run build -- --base=${{ vars.PAGES_BASE || format('/{0}/', github.event.repository.name) }}
+        env:
+          VITE_APP_COMMIT: ${{ github.sha }}
+          # VITE_DATA_URL: ${{ vars.DATA_URL }}
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: webapp/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

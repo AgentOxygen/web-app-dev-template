@@ -1,0 +1,15 @@
+{
+  "url": "http://localhost:5173/",
+  "size": "1280x800",
+  "steps": [
+    { "do": "wait", "for": "window.app.ready && window.app.idle" },
+    { "do": "screenshot", "out": "smoke-start.png" },
+    { "do": "click", "target": "button:add" },
+    { "do": "expect", "log": { "kind": "command", "cmd": "counter.add", "source": "ui", "result": { "ok": true, "value": 1 } } },
+    { "do": "expect", "js": "window.app.state().count === 1" },
+    { "do": "dispatch", "cmd": { "cmd": "counter.add", "by": 2 } },
+    { "do": "expect", "js": "window.app.state().count === 3" },
+    { "do": "expect", "js": "document.querySelector('[data-app=\\'text:count\\']').textContent === 'Count: 3'" },
+    { "do": "screenshot", "out": "smoke-panel.png", "target": "button:add", "pad": 60 }
+  ]
+}
